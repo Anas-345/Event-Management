@@ -1,0 +1,25 @@
+import { validationResult } from "express-validator"
+import { BadRequest, UnAuthorize } from "../middlewares/errorHandler.js"
+import { eventServices } from "../services/events.js"
+
+export class eventController {
+    static async addEvent(req, res, next) {
+        try {
+            const errors = validationResult(req)
+            if (!errors.isEmpty()) throw new BadRequest(errors.array()[0].msg)
+            if (req.role.toLowerCase() !== 'organizer') throw new UnAuthorize("You don't have access")
+            await eventServices.addEvent(req.body, req.uid)
+            return res.status(201).json({ message: "Event created successfully" })
+        } catch (error) {
+            next(error)
+        }
+    }
+    static async allEvents(req, res, next) {
+        try {
+            let events = await eventServices.allEvents()
+            res.status(200).json({ message: "Events fetched successfully", events })
+        } catch (error) {
+            next(error)
+        }
+    }
+}
