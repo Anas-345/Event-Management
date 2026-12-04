@@ -1,3 +1,4 @@
+import { Route, Routes } from "react-router";
 import ProtectedLayout from "@/components/ui/layouts/ProtectedLayout";
 import PublicLayout from "@/components/ui/layouts/PublicLayout";
 import Auth from "@/pages/auth/Auth";
@@ -5,7 +6,8 @@ import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import Dashboard from "@/pages/Dashboard";
 import Home from "@/pages/Home";
-import { Route, Routes } from "react-router";
+import AddEvent from "@/pages/events/AddEvent";
+import AllEvents from "@/pages/events/AllEvents";
 
 export default function Router() {
     return (
@@ -19,6 +21,8 @@ export default function Router() {
             </Route>
             <Route path="/dashboard" element={<ProtectedLayout />}>
                 <Route index element={<Dashboard />} />
+                <Route path="add-event" element={<AddEvent />} />
+                <Route path="all-events" element={<AllEvents />} />
             </Route>
         </Routes>
     )

@@ -1,9 +1,9 @@
 import { CircleAlert } from "lucide-react";
 import { fieldClass } from "./inputFieldStyle";
 
-export default function InputField({ error, register, id, placeholder, label, fieldName, type }) {
+export default function InputField({ error, register, id, placeholder, label, fieldName, type="text" }) {
     return <div>
-        <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
+        <label htmlFor={id} className="mb-1.5 block text-sm text-white font-medium">
             {label} <span className="text-danger">*</span>
         </label>
         <input

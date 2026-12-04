@@ -2,13 +2,23 @@ import { useState } from "react"
 import { NavLink } from "react-router"
 import useAuth from "@/hooks/useAuth"
 import useLogout from "@/hooks/useLogout"
-import { CalendarDays, ChevronLeft, LayoutDashboard, LogOut, Settings } from "lucide-react"
+import { CalendarDays, CalendarPlus, CalendarRange, ChevronLeft, LayoutDashboard, LogOut, Settings } from "lucide-react"
 
 const NAV_ITEMS = [
     {
         label: "Dashboard",
         to: "/dashboard",
         icon: LayoutDashboard,
+    },
+    {
+        label: "All Events",
+        to: "/dashboard/all-events",
+        icon: CalendarRange,
+    },
+    {
+        label: "Add Event",
+        to: "/dashboard/add-event",
+        icon: CalendarPlus,
     },
 ]
 
