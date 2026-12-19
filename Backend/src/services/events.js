@@ -5,7 +5,7 @@ export class eventServices {
     static async addEvent(body, uid) {
         const { name, description, location, capacity, eventStatus, startTime, duration } = body
         await db.insert(eventTable).values({
-            name, description, duration, startTime, location, capacity, eventStatus, organizerId: uid
+            name, description, duration, startTime: new Date(startTime), location, capacity, eventStatus, organizerId: uid
         })
     }
     static async allEvents() {

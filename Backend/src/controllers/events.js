@@ -11,6 +11,7 @@ export class eventController {
             await eventServices.addEvent(req.body, req.uid)
             return res.status(201).json({ message: "Event created successfully" })
         } catch (error) {
+            console.log(error.cause)
             next(error)
         }
     }

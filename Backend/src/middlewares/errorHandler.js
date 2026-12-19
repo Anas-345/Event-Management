@@ -33,7 +33,7 @@ class UnAuthorize extends AppError {
 
 function errorHandler(err, req, res, next) {
     const { status, message, ...data } = err
-    return res.status(status).json({ message, ...data })
+    return res.status(status || 500).json({ message: message || 'Internal Server error', ...data })
 }
 
 export { AppError, errorHandler, BadRequest, DuplicationError, NotFound, UnAuthorize }

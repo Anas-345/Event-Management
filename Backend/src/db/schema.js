@@ -19,7 +19,7 @@ export const eventTable = pgTable("events", {
     description: text("desc").notNull(),
     location: text("location").notNull(),
     capacity: integer("capacity"),
-    status: statusEnum("status").notNull(),
+    eventStatus: statusEnum("eventStatus").notNull(),
     organizerId: uuid("oid").notNull().references(() => userTable.id),
     startTime: timestamp("start_time", { withTimezone: true }).notNull(),
     duration: integer("duration").notNull()

@@ -1,7 +1,7 @@
 import { userAPI } from "@/services/auth"
 import { useQuery } from "@tanstack/react-query"
 
-const useAuth = () => {
+function useAuth() {
     const query = useQuery({
         queryKey: ['authState'],
         queryFn: userAPI

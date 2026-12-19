@@ -19,7 +19,7 @@ export default function AddEvent() {
     })
 
     function submit(data) {
-        mutate({...data, status : 'pending'})
+        mutate({...data, eventStatus : 'pending'})
     }
 
     function handleErrors() {
