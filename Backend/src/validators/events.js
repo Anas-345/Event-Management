@@ -5,7 +5,7 @@ const eventValidator = [
     body("description").trim().notEmpty().withMessage("Description is required"),
     body("location").trim().notEmpty().withMessage("Location is required"),
     body("capacity").isNumeric().withMessage("Invalid Capacity"),
-    body("status").isIn(["pending", "done", "cancelled"]).withMessage("Invalid Status"),
+    body("eventStatus").isIn(["pending", "done", "cancelled"]).withMessage("Invalid Status"),
     body("startTime").notEmpty().withMessage("Invalid Date"),
     body("duration").isNumeric().notEmpty().withMessage("Invalid Duration"),
 ]

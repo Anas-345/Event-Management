@@ -33,7 +33,6 @@ export default function LoginForm() {
 
     function handleErrors(errors) {
         const firstError = Object.values(errors)[0]?.message
-        console.log(firstError)
         toast({
             type: "error",
             message: firstError || "Please review the highlighted fields and try again.",

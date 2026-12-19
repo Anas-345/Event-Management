@@ -1,23 +1,35 @@
-import { CalendarClock, CalendarPlus, LoaderCircle } from "lucide-react"
+import { CalendarClock, CalendarPlus, CircleAlert,  LoaderCircle } from "lucide-react"
 import { fieldClass } from "@/components/ui/inputFieldStyle"
 import InputField from "@/components/ui/InputField"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { eventValidator } from "@/validators/eventValidator"
+import toast from "@/components/toast/Toast"
+import { useMutation } from "@tanstack/react-query"
+import { addEvent } from "@/services/events"
 
 export default function AddEvent() {
     const { register, handleSubmit, formState: { errors } } = useForm({
         resolver: zodResolver(eventValidator)
     })
-    const isLoading = false
+
+    const {mutate, isPending} = useMutation({
+        mutationFn: addEvent,
+        onSuccess:()=>console.log("Success")
+    })
 
     function submit(data) {
-        console.log(data)
+        mutate({...data, status : 'pending'})
     }
 
     function handleErrors() {
-        console.log(errors)
+        const firstError = Object.values(errors)[0]?.message
+        toast({
+            type: "error",
+            message: firstError || "Please review the highlighted fields and try again.",
+        })
     }
+
     return (
         <div className="mx-auto w-full max-w-3xl pb-8">
             <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -51,6 +63,7 @@ export default function AddEvent() {
                             placeholder="e.g. Design Systems Summit"
                             register={register}
                             fieldName="name"
+                            error={errors.name}
                         />
 
                         <div>
@@ -64,6 +77,11 @@ export default function AddEvent() {
                                 placeholder="Share what makes this event special — topics, speakers, agenda, or what attendees should bring."
                                 className={`${fieldClass(false)} min-h-26 resize-y`}
                             />
+                            {errors.description && (
+                                <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger" role="alert">
+                                    <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {errors.description.message}
+                                </p>
+                            )}
                         </div>
                     </div>
 
@@ -81,6 +99,7 @@ export default function AddEvent() {
                                 placeholder="e.g. Convention Center Hall B"
                                 register={register}
                                 fieldName="location"
+                                error={errors.location}
                             />
 
                             <InputField
@@ -90,6 +109,7 @@ export default function AddEvent() {
                                 register={register}
                                 fieldName="capacity"
                                 placeholder="e.g. 150"
+                                error={errors.capacity}
                             />
 
                         </div>
@@ -111,6 +131,11 @@ export default function AddEvent() {
                                         className={`${fieldClass(false)} pl-10`}
                                         {...register("startTime")}
                                     />
+                                    {errors.startTime && (
+                                        <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger" role="alert">
+                                            <CircleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {errors.startTime.message}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -121,6 +146,7 @@ export default function AddEvent() {
                                 register={register}
                                 fieldName="duration"
                                 placeholder="e.g. 90"
+                                error={errors.duration}
                             />
                         </div>
                     </div>
@@ -128,7 +154,7 @@ export default function AddEvent() {
                     <div className="flex flex-col-reverse gap-3 border-t border-black/5 pt-5 sm:flex-row sm:items-center sm:justify-end dark:border-white/10">
                         <button
                             type="reset"
-                            disabled={isLoading}
+                            disabled={isPending}
                             className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-transparent px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10"
                         >
                             Clear form
@@ -136,13 +162,13 @@ export default function AddEvent() {
 
                         <button
                             type="submit"
-                            disabled={isLoading}
+                            disabled={isPending}
                             className="inline-flex min-w-40 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 focus:ring-offset-surface active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-primary disabled:active:scale-100"
                         >
-                            {isLoading && (
+                            {isPending && (
                                 <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
                             )}
-                            {isLoading ? "Creating event..." : "Create event"}
+                            {isPending ? "Creating event..." : "Create event"}
                         </button>
                     </div>
                 </form>
