@@ -7,5 +7,6 @@ const router = Router()
 
 router.post('/add', verifyUser, eventValidator, eventController.addEvent)
 router.get('/all', eventController.allEvents)
+router.delete('/delete/:eventId', verifyUser, eventController.deleteEvent)
 
 export { router as eventRouter }

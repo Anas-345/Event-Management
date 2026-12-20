@@ -8,6 +8,7 @@ import Dashboard from "@/pages/Dashboard";
 import Home from "@/pages/Home";
 import AddEvent from "@/pages/events/AddEvent";
 import AllEvents from "@/pages/events/AllEvents";
+import RouteLayer from "@/components/ui/layouts/RouteLayer";
 
 export default function Router() {
     return (
@@ -21,7 +22,9 @@ export default function Router() {
             </Route>
             <Route path="/dashboard" element={<ProtectedLayout />}>
                 <Route index element={<Dashboard />} />
-                <Route path="add-event" element={<AddEvent />} />
+                <Route path="add-event" element={<RouteLayer />}>
+                    <Route index element={<AddEvent />} />
+                </Route>
                 <Route path="all-events" element={<AllEvents />} />
             </Route>
         </Routes>

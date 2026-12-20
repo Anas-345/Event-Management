@@ -1,6 +1,19 @@
+import toast from "@/components/toast/Toast"
+import { deleteEvent } from "@/services/events"
+import { useMutation } from "@tanstack/react-query"
 import { CheckCircle2, Edit3, ShieldCheck, Trash2, UserCheck, XCircle } from "lucide-react"
 
-export default function EventCardFooter({ role, eventStatus }) {
+export default function EventCardFooter({ role, eventStatus, id }) {
+    const { mutate } = useMutation({
+        mutationFn: deleteEvent,
+        onSuccess: () => {
+            toast({
+                type: 'success',
+                title: 'Delete Event',
+                message: 'Event Deleted Successfully'
+            })
+        }
+    })
     if (role === "organizer") {
         return (
             <div className="flex items-center gap-2">
@@ -25,6 +38,7 @@ export default function EventCardFooter({ role, eventStatus }) {
                             aria-label="Cancel event"
                             title="Cancel event"
                             className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-danger/10 p-2 text-danger transition hover:bg-danger/20"
+                            onClick={() => mutate(id)}
                         >
                             <XCircle className="h-4 w-4" aria-hidden="true" />
                         </button>
@@ -51,6 +65,7 @@ export default function EventCardFooter({ role, eventStatus }) {
                 <button
                     type="button"
                     className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-danger/10 px-3 py-2 text-xs font-semibold text-danger transition hover:bg-danger/20"
+                    onClick={() => mutate(id)}
                 >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Remove

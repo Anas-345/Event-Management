@@ -1,10 +1,12 @@
 import useAuth from "@/hooks/useAuth"
 import { Navigate, Outlet } from "react-router"
 import Sidebar from "../Sidebar"
+import AppLoader from "../AppLoader"
 
 export default function ProtectedLayout() {
-    const { data } = useAuth()
+    const { data, isFetching } = useAuth()
 
+    if (isFetching) return <AppLoader />
     const user = data?.data
 
     if (!user) return <Navigate to="/auth/login" replace />

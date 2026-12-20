@@ -11,7 +11,6 @@ export class eventController {
             await eventServices.addEvent(req.body, req.uid)
             return res.status(201).json({ message: "Event created successfully" })
         } catch (error) {
-            console.log(error.cause)
             next(error)
         }
     }
@@ -19,6 +18,18 @@ export class eventController {
         try {
             let events = await eventServices.allEvents()
             res.status(200).json({ message: "Events fetched successfully", events })
+        } catch (error) {
+            next(error)
+        }
+    }
+    static async deleteEvent(req, res, next) {
+        try {
+            const { role, uid } = req
+            const { eventId } = req.params
+            if (!['organizer', 'admin'].includes(role.toLowerCase())) throw new UnAuthorize("You don't have access")
+
+            await eventServices.deleteEvent(uid, eventId, role)
+            return res.status(204).end()
         } catch (error) {
             next(error)
         }

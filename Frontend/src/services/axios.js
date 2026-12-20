@@ -13,6 +13,7 @@ api.interceptors.response.use(
             await api.get('/refreshToken')
             return api(error.config)
         }
+        console.log(error.response)
         toast({ title: "Error", type: "error", message: error.response.data.message })
         return Promise.reject(error)
     }

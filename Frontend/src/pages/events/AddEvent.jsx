@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarPlus, CircleAlert,  LoaderCircle } from "lucide-react"
+import { CalendarClock, CalendarPlus, CircleAlert, LoaderCircle } from "lucide-react"
 import { fieldClass } from "@/components/ui/inputFieldStyle"
 import InputField from "@/components/ui/InputField"
 import { useForm } from "react-hook-form"
@@ -13,13 +13,19 @@ export default function AddEvent() {
         resolver: zodResolver(eventValidator)
     })
 
-    const {mutate, isPending} = useMutation({
+    const { mutate, isPending } = useMutation({
         mutationFn: addEvent,
-        onSuccess:()=>console.log("Success")
+        onSuccess: () => {
+            toast({
+                type: 'success',
+                title: 'Add Event',
+                message: 'Event added successfully'
+            })
+        }
     })
 
     function submit(data) {
-        mutate({...data, eventStatus : 'pending'})
+        mutate({ ...data, eventStatus: 'pending' })
     }
 
     function handleErrors() {

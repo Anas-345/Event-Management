@@ -23,7 +23,7 @@ export default function RegisterForm() {
                 type: "success",
                 message: "Account created successfully"
             })
-            navigate("/")
+            navigate("/auth/login")
         }
     })
 

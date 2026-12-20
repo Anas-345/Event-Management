@@ -4,11 +4,13 @@ import StatCards from "@/components/events/all/StatCards"
 import EventFilters from "@/components/events/all/EventFilters"
 import EventCard from "@/components/events/all/EventCard"
 import useEvents from "@/hooks/useEvents"
+import EventLoader from "@/components/events/all/EventLoader"
 
 export default function AllEvents() {
-    const { data } = useEvents()
+    const { data, isPending } = useEvents()
     const events = data?.data?.events
 
+    if (isPending) return <EventLoader />
     return (
         <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
             <EventHeader />

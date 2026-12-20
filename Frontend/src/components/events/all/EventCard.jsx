@@ -96,7 +96,7 @@ export default function EventCard({ event }) {
             </div>
 
             <div className="mt-5 border-t border-black/5 pt-4 dark:border-white/10">
-                <EventCardFooter role={role} eventStatus={event.eventStatus} />
+                <EventCardFooter role={role} eventStatus={event.eventStatus} id={event.id} />
             </div>
         </article>
     )

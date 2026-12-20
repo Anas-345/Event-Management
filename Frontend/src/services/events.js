@@ -8,4 +8,8 @@ function allEvents() {
     return api.get('/event/all')
 }
 
-export { addEvent, allEvents }
+function deleteEvent(eventId) {
+    return api.delete(`/event/delete/${eventId}`)
+}
+
+export { addEvent, allEvents, deleteEvent }
