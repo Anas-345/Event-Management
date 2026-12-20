@@ -1,15 +1,14 @@
 import useAuth from "@/hooks/useAuth"
 
 
-export default function StatCards() {
+export default function StatCards({ events }) {
     const { data } = useAuth()
     const role = data?.data?.role?.toLowerCase() ?? "attendee"
 
-    const events = []
     const totalCount = events.length
-    const pendingCount = 0
-    const doneCount = 0
-    const totalCapacity = 0
+    const pendingCount = events.filter(e => e.eventStatus === 'pending').length
+    const doneCount = events.filter(e => e.eventStatus === 'done').length
+    const totalCapacity = events.reduce((sum, e) => sum + e.capacity, 0)
 
     const statsByRole = {
         organizer: [

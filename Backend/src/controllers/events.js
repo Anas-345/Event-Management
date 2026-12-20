@@ -1,4 +1,4 @@
-import { validationResult } from "express-validator"
+import { matchedData, validationResult } from "express-validator"
 import { BadRequest, UnAuthorize } from "../middlewares/errorHandler.js"
 import { eventServices } from "../services/events.js"
 
@@ -30,6 +30,22 @@ export class eventController {
 
             await eventServices.deleteEvent(uid, eventId, role)
             return res.status(204).end()
+        } catch (error) {
+            next(error)
+        }
+    }
+    static async updateEvent(req, res, next) {
+        try {
+            const errors = validationResult(req)
+            if (!errors.isEmpty()) throw new BadRequest(errors.array()[0].msg)
+            const updatedData = matchedData(req)
+            const { role, uid } = req
+            const { eventId } = req.params
+            if (!['organizer', 'admin'].includes(role.toLowerCase())) throw new UnAuthorize("You don't have access")
+            if (Object.keys(updatedData).length === 0) throw new BadRequest("No data to update")
+            await eventServices.updateEvent(uid, eventId, role, updatedData)
+            return res.status(200).json({ message: "Event updated successfully" })
+
         } catch (error) {
             next(error)
         }

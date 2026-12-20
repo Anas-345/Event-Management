@@ -12,4 +12,8 @@ function deleteEvent(eventId) {
     return api.delete(`/event/delete/${eventId}`)
 }
 
-export { addEvent, allEvents, deleteEvent }
+function updateEvent({ eventId, ...data }) {
+    return api.patch(`/event/update/${eventId}`, data)
+}
+
+export { addEvent, allEvents, deleteEvent, updateEvent }

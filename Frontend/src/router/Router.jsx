@@ -22,8 +22,9 @@ export default function Router() {
             </Route>
             <Route path="/dashboard" element={<ProtectedLayout />}>
                 <Route index element={<Dashboard />} />
-                <Route path="add-event" element={<RouteLayer />}>
-                    <Route index element={<AddEvent />} />
+                <Route element={<RouteLayer />}>
+                    <Route path="add-event" element={<AddEvent />} />
+                    <Route path="edit-event/:eventId" element={<AddEvent />} />
                 </Route>
                 <Route path="all-events" element={<AllEvents />} />
             </Route>

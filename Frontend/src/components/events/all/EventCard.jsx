@@ -38,7 +38,7 @@ function formatDuration(minutes) {
 export default function EventCard({ event }) {
     const { data } = useAuth()
     const role = data?.data?.role?.toLowerCase() ?? "attendee"
-    const statusStyle = STATUS_STYLES[event.status] ?? STATUS_STYLES.pending
+    const statusStyle = STATUS_STYLES[event.eventStatus] ?? STATUS_STYLES.pending
 
     return (
         <article

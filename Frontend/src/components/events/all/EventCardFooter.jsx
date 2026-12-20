@@ -1,9 +1,14 @@
 import toast from "@/components/toast/Toast"
+import useEventUpdate from "@/hooks/useEventUpdate"
 import { deleteEvent } from "@/services/events"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { CheckCircle2, Edit3, ShieldCheck, Trash2, UserCheck, XCircle } from "lucide-react"
+import { useNavigate } from "react-router"
 
 export default function EventCardFooter({ role, eventStatus, id }) {
+    const navigate = useNavigate()
+    const { mutate: updateEvent } = useEventUpdate()
+    const queryClient = useQueryClient()
     const { mutate } = useMutation({
         mutationFn: deleteEvent,
         onSuccess: () => {
@@ -11,6 +16,9 @@ export default function EventCardFooter({ role, eventStatus, id }) {
                 type: 'success',
                 title: 'Delete Event',
                 message: 'Event Deleted Successfully'
+            })
+            queryClient.invalidateQueries({
+                queryKey: ['eventState']
             })
         }
     })
@@ -20,6 +28,7 @@ export default function EventCardFooter({ role, eventStatus, id }) {
                 <button
                     type="button"
                     className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-black/10 bg-transparent px-3 py-2 text-xs font-medium text-foreground transition hover:bg-accent dark:border-white/10"
+                    onClick={() => navigate(`/dashboard/edit-event/${id}`)}
                 >
                     <Edit3 className="h-3.5 w-3.5" aria-hidden="true" />
                     Edit
@@ -29,6 +38,7 @@ export default function EventCardFooter({ role, eventStatus, id }) {
                         <button
                             type="button"
                             className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-success/15 px-3 py-2 text-xs font-semibold text-success transition hover:bg-success/25"
+                            onClick={() => updateEvent({ eventId: id, eventStatus: 'done' })}
                         >
                             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                             Mark done

@@ -5,13 +5,32 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { eventValidator } from "@/validators/eventValidator"
 import toast from "@/components/toast/Toast"
-import { useMutation } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { addEvent } from "@/services/events"
+import { useParams } from "react-router"
+import { useEffect } from "react"
+import useEventUpdate from "@/hooks/useEventUpdate"
+
+const formatForDateTimeLocal = (date) => {
+    if (!date) return "";
+    const d = new Date(date);
+
+    const offset = d.getTimezoneOffset() * 60000;
+    const localISOTime = new Date(d.getTime() - offset).toISOString();
+
+    return localISOTime.slice(0, 16);
+};
+
 
 export default function AddEvent() {
-    const { register, handleSubmit, formState: { errors } } = useForm({
+    const { register, handleSubmit, formState: { errors }, reset, getValues } = useForm({
         resolver: zodResolver(eventValidator)
     })
+    const { eventId } = useParams()
+
+    const queryClient = useQueryClient()
+
+    const { mutate: updateEvent, isPending: updatePending } = useEventUpdate()
 
     const { mutate, isPending } = useMutation({
         mutationFn: addEvent,
@@ -21,11 +40,21 @@ export default function AddEvent() {
                 title: 'Add Event',
                 message: 'Event added successfully'
             })
+            queryClient.invalidateQueries({
+                queryKey: ['eventState']
+            })
         }
     })
 
     function submit(data) {
-        mutate({ ...data, eventStatus: 'pending' })
+        if (eventId) {
+            const updatedData = getValues(undefined, {
+                dirtyFields: true
+            })
+            updateEvent({ eventId, ...updatedData })
+        } else {
+            mutate({ ...data, eventStatus: 'pending' })
+        }
     }
 
     function handleErrors() {
@@ -36,6 +65,21 @@ export default function AddEvent() {
         })
     }
 
+    useEffect(() => {
+        const { events } = queryClient.getQueryData(['eventState']).data
+        const event = events.find(e => e.id === eventId)
+        if (eventId) {
+            reset({
+                name: event.name,
+                location: event.location,
+                description: event.description,
+                capacity: event.capacity,
+                duration: event.duration,
+                startTime: formatForDateTimeLocal(event.startTime)
+            })
+        }
+    }, [eventId])
+
     return (
         <div className="mx-auto w-full max-w-3xl pb-8">
             <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
@@ -45,11 +89,19 @@ export default function AddEvent() {
                             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
                         </span>
                         <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-                            Create a new event
+                            {
+                                eventId ?
+                                    'Update Event' :
+                                    'Create a new event'
+                            }
                         </h2>
                     </div>
                     <p className="mt-1.5 text-sm text-text-secondary">
-                        Fill in the details below to schedule and publish your event.
+                        {
+                            eventId ?
+                                'Change details below to update your event.' :
+                                'Fill in the details below to schedule and publish your event.'
+                        }
                     </p>
                 </div>
             </div>
@@ -174,7 +226,12 @@ export default function AddEvent() {
                             {isPending && (
                                 <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
                             )}
-                            {isPending ? "Creating event..." : "Create event"}
+                            {
+                                eventId ?
+                                    updatePending ? 'Updating event...' : 'Update event'
+                                    :
+                                    isPending ? "Creating event..." : "Create event"
+                            }
                         </button>
                     </div>
                 </form>
