@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm"
+import { and, count, eq, ilike, or } from "drizzle-orm"
 import { db } from "../db/index.js"
 import { eventTable } from "../db/schema.js"
 import { NotFound, UnAuthorize } from "../middlewares/errorHandler.js"
@@ -10,8 +10,45 @@ export class eventServices {
             name, description, duration, startTime: new Date(startTime), location, capacity, eventStatus, organizerId: uid
         })
     }
-    static async allEvents() {
-        return await db.select().from(eventTable)
+    static async allEvents(eventStatus, name, page, limit) {
+        eventStatus = eventStatus ?? undefined
+        name = name ? `%${name}%` : undefined
+        const [{ value }] = await db
+            .select({ value: count() })
+            .from(eventTable)
+            .where(
+                and(
+                    eventStatus !== undefined ?
+                        eq(eventTable.eventStatus, eventStatus) : undefined,
+                    name !== undefined ?
+                        or(
+                            ilike(eventTable.name, name),
+                            ilike(eventTable.location, name),
+                        ) : undefined,
+                )
+            )
+        let query = db
+            .select()
+            .from(eventTable)
+            .where(
+                and(
+                    eventStatus !== undefined ?
+                        eq(eventTable.eventStatus, eventStatus) : undefined,
+                    name !== undefined ?
+                        or(
+                            ilike(eventTable.name, name),
+                            ilike(eventTable.location, name),
+                        ) : undefined,
+                )
+            ).orderBy(eventTable.name)
+        if (page !== undefined || limit !== undefined) {
+            page = page ?? 1
+            limit = limit ?? 10
+            query = query.limit(limit).offset((page - 1) * limit)
+        }
+        const events = await query
+        console.log(events)
+        return { events, totalEvents: value }
     }
     static async deleteEvent(uid, eventId, role) {
         const [event] = await db.select().from(eventTable).where(eq(eventTable.id, eventId)).limit(1)
@@ -19,7 +56,7 @@ export class eventServices {
         if (role.toLowerCase() === 'organizer' && uid !== event.organizerId) {
             throw new UnAuthorize("You can't delete that event")
         }
-        await db.delete(eventTable).where(eq(eventTable.id, eventId))
+        await db.update(eventTable).set({ eventStatus: "cancelled" }).where(eq(eventTable.id, eventId))
     }
     static async updateEvent(uid, eventId, role, updatedData) {
         const [event] = await db.select().from(eventTable).where(eq(eventTable.id, eventId)).limit(1)

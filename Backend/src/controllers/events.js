@@ -16,8 +16,9 @@ export class eventController {
     }
     static async allEvents(req, res, next) {
         try {
-            let events = await eventServices.allEvents()
-            res.status(200).json({ message: "Events fetched successfully", events })
+            const { eventStatus, name, page, limit } = matchedData(req)
+            const { events, totalEvents } = await eventServices.allEvents(eventStatus, name,page,limit)
+            res.status(200).json({ message: "Events fetched successfully", events, totalEvents })
         } catch (error) {
             next(error)
         }

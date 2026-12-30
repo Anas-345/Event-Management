@@ -4,8 +4,12 @@ function addEvent(data) {
     return api.post('/event/add', data)
 }
 
-function allEvents() {
-    return api.get('/event/all')
+function allEvents(eventStatus = '', name = '', page, limit) {
+    return api.get('/event/all', {
+        params: {
+            eventStatus, name, page, limit
+        }
+    })
 }
 
 function deleteEvent(eventId) {

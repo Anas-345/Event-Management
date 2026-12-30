@@ -1,6 +1,6 @@
+import { useSearchParams } from "react-router"
 import { fieldClass } from "@/components/ui/inputFieldStyle"
 import { Search } from "lucide-react"
-import { useState } from "react"
 
 const STATUS_FILTERS = [
     { key: "all", label: "All" },
@@ -10,8 +10,28 @@ const STATUS_FILTERS = [
 ]
 
 export default function EventFilters() {
-    const [searchQuery, setSearchQuery] = useState("")
-    const [statusFilter, setStatusFilter] = useState("all")
+    const [searchParam, setSearchParam] = useSearchParams()
+
+    const statusFilter = searchParam.get('eventStatus') || 'all'
+    const searchQuery = searchParam.get('name') || ''
+
+    function handleEnter(name) {
+        setSearchParam(prev => {
+            prev.set('name', name);
+            prev.set('page', 1)
+            prev.set('limit', 10)
+            return prev
+        })
+    }
+
+    function handleStatusChange(newStatus) {
+        setSearchParam(prev => {
+            prev.set('eventStatus', newStatus);
+            prev.set('page', 1)
+            prev.set('limit', 10)
+            return prev
+        })
+    }
 
     return <div className="flex flex-col gap-3 rounded-2xl border border-black/5 bg-surface p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between dark:border-white/10">
         <div className="relative w-full sm:max-w-xs">
@@ -21,8 +41,13 @@ export default function EventFilters() {
             />
             <input
                 type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                defaultValue={searchQuery}
+                onChange={e => {
+                    if (e.target.value === '' && searchQuery !== '') {
+                        handleEnter('')
+                    }
+                }}
+                onKeyDown={e => e.key === 'Enter' && handleEnter(e.target.value)}
                 placeholder="Search by name or venue..."
                 aria-label="Search events"
                 className={`${fieldClass(false)} pl-10`}
@@ -36,7 +61,7 @@ export default function EventFilters() {
                     <button
                         key={key}
                         type="button"
-                        onClick={() => setStatusFilter(key)}
+                        onClick={() => handleStatusChange(key)}
                         className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-medium transition ${active
                             ? "bg-primary text-white shadow-sm"
                             : "bg-background text-text-secondary hover:bg-accent hover:text-foreground"

@@ -14,8 +14,8 @@ export default function EventCardFooter({ role, eventStatus, id }) {
         onSuccess: () => {
             toast({
                 type: 'success',
-                title: 'Delete Event',
-                message: 'Event Deleted Successfully'
+                title: 'Cancel Event',
+                message: 'Event Cancelled Successfully'
             })
             queryClient.invalidateQueries({
                 queryKey: ['eventState']
@@ -78,7 +78,7 @@ export default function EventCardFooter({ role, eventStatus, id }) {
                     onClick={() => mutate(id)}
                 >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Remove
+                    Cancel
                 </button>
             </div>
         )
