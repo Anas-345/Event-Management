@@ -9,8 +9,8 @@ import EventLoader from "@/components/events/all/EventLoader"
 
 export default function AllEvents() {
     const { data, isPending } = useEvents()
-    const events = data?.data?.events ?? []
-    const totalPages = data?.data?.totalPages
+    const eventsData = data?.data
+    const events = eventsData?.events
 
     if (isPending) return <EventLoader />
     return (
@@ -22,15 +22,15 @@ export default function AllEvents() {
             <EventFilters />
 
             {events.length === 0 ? (
-                <EmptyEvent />
+                <EmptyEvent eventsData={eventsData} />
             ) : (
                 <>
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                         {events.map(event => <EventCard key={event.id} event={event} />)}
                     </div>
-                    <EventPagination eventsCount={events.length} totalPages={totalPages} />
                 </>
             )}
+            <EventPagination eventsData={eventsData} />
         </div>
     )
 }

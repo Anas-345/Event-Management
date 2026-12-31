@@ -1,15 +1,14 @@
 import { useSearchParams } from "react-router"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
-export default function EventPagination({ eventsCount, totalPages }) {
+export default function EventPagination({ eventsData }) {
     const [searchParams, setSearchParams] = useSearchParams()
-    const currentPage = Math.max(1, Number(searchParams.get("page")) || 1)
-    const limit = Math.max(1, Number(searchParams.get("limit")) || 10)
+    const currentPage = eventsData?.currentPage ?? Math.max(1, Number(searchParams.get("page")) || 1)
+    const totalPages = eventsData?.totalPages
+    const limit = eventsData?.limit ?? Math.max(1, Number(searchParams.get("limit")) || 10)
 
-    const isFirstPage = currentPage <= 1
-    const isLastPage = totalPages
-        ? currentPage >= totalPages
-        : eventsCount < limit
+    const isFirstPage = !eventsData?.hasPreviousPage
+    const isLastPage = !eventsData?.hasNextPage
 
     function goToPage(nextPage) {
         setSearchParams(prev => {

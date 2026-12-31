@@ -66,18 +66,19 @@ export default function AddEvent() {
     }
 
     useEffect(() => {
-        const { events } = queryClient.getQueryData(['eventState']).data
-        const event = events.find(e => e.id === eventId)
-        if (eventId) {
-            reset({
-                name: event.name,
-                location: event.location,
-                description: event.description,
-                capacity: event.capacity,
-                duration: event.duration,
-                startTime: formatForDateTimeLocal(event.startTime)
-            })
-        }
+        const data = queryClient.getQueryData(['eventState'])
+        console.log(data)
+        // const event = events.find(e => e.id === eventId)
+        // if (eventId) {
+        //     reset({
+        //         name: event.name,
+        //         location: event.location,
+        //         description: event.description,
+        //         capacity: event.capacity,
+        //         duration: event.duration,
+        //         startTime: formatForDateTimeLocal(event.startTime)
+        //     })
+        // }
     }, [eventId])
 
     return (

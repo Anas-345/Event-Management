@@ -7,7 +7,7 @@ export class eventServices {
     static async addEvent(body, uid) {
         const { name, description, location, capacity, eventStatus, startTime, duration } = body
         await db.insert(eventTable).values({
-            name, description, duration, startTime: new Date(startTime), location, capacity, eventStatus, organizerId: uid
+            name, description, duration, startTime, location, capacity, eventStatus, organizerId: uid
         })
     }
     static async allEvents(eventStatus, name, page, limit) {
@@ -47,8 +47,7 @@ export class eventServices {
             query = query.limit(limit).offset((page - 1) * limit)
         }
         const events = await query
-        console.log(events)
-        return { events, totalEvents: value }
+        return { events, totalEvents: value, page, limit }
     }
     static async deleteEvent(uid, eventId, role) {
         const [event] = await db.select().from(eventTable).where(eq(eventTable.id, eventId)).limit(1)
