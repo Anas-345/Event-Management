@@ -1,5 +1,6 @@
 import useAuth from "@/hooks/useAuth"
 import { CalendarClock, Clock, MapPin, Users } from "lucide-react"
+import { useNavigate } from "react-router"
 import EventCardFooter from "./EventCardFooter"
 
 const STATUS_STYLES = {
@@ -37,12 +38,14 @@ function formatDuration(minutes) {
 
 export default function EventCard({ event }) {
     const { data } = useAuth()
+    const navigate = useNavigate()
     const role = data?.data?.role?.toLowerCase() ?? "attendee"
     const statusStyle = STATUS_STYLES[event.eventStatus] ?? STATUS_STYLES.pending
 
     return (
         <article
-            className="flex flex-col justify-between rounded-2xl border border-black/5 bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10"
+            onClick={() => navigate(`/dashboard/event-details/${event.id}`)}
+            className="flex cursor-pointer flex-col justify-between rounded-2xl border border-black/5 bg-surface p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-white/10"
         >
             <div>
                 <div className="flex items-center justify-between gap-2">
@@ -95,7 +98,10 @@ export default function EventCard({ event }) {
                 </dl>
             </div>
 
-            <div className="mt-5 border-t border-black/5 pt-4 dark:border-white/10">
+            <div
+                onClick={e => e.stopPropagation()}
+                className="mt-5 border-t border-black/5 pt-4 dark:border-white/10"
+            >
                 <EventCardFooter role={role} eventStatus={event.eventStatus} id={event.id} />
             </div>
         </article>

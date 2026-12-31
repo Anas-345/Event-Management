@@ -8,6 +8,7 @@ import Dashboard from "@/pages/Dashboard";
 import Home from "@/pages/Home";
 import AddEvent from "@/pages/events/AddEvent";
 import AllEvents from "@/pages/events/AllEvents";
+import EventDetail from "@/pages/events/EventDetail";
 import RouteLayer from "@/components/ui/layouts/RouteLayer";
 
 export default function Router() {
@@ -27,6 +28,7 @@ export default function Router() {
                     <Route path="edit-event/:eventId" element={<AddEvent />} />
                 </Route>
                 <Route path="all-events" element={<AllEvents />} />
+                <Route path="event-details/:eventId" element={<EventDetail />} />
             </Route>
         </Routes>
     )

@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarPlus, CircleAlert, LoaderCircle } from "lucide-react"
+import { ArrowLeft, CalendarClock, CalendarPlus, CalendarX2, CircleAlert, LoaderCircle } from "lucide-react"
 import { fieldClass } from "@/components/ui/inputFieldStyle"
 import InputField from "@/components/ui/InputField"
 import { useForm } from "react-hook-form"
@@ -7,9 +7,11 @@ import { eventValidator } from "@/validators/eventValidator"
 import toast from "@/components/toast/Toast"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { addEvent } from "@/services/events"
-import { useParams } from "react-router"
+import { NavLink, useNavigate, useParams } from "react-router"
 import { useEffect } from "react"
 import useEventUpdate from "@/hooks/useEventUpdate"
+import useSingleEvent from "@/hooks/useSingleEvent"
+import PageLoader from "@/components/ui/PageLoader"
 
 const formatForDateTimeLocal = (date) => {
     if (!date) return "";
@@ -27,6 +29,7 @@ export default function AddEvent() {
         resolver: zodResolver(eventValidator)
     })
     const { eventId } = useParams()
+    const navigate = useNavigate()
 
     const queryClient = useQueryClient()
 
@@ -55,6 +58,7 @@ export default function AddEvent() {
         } else {
             mutate({ ...data, eventStatus: 'pending' })
         }
+        navigate("/dashboard/all-events")
     }
 
     function handleErrors() {
@@ -64,22 +68,48 @@ export default function AddEvent() {
             message: firstError || "Please review the highlighted fields and try again.",
         })
     }
-
+    const { data: singleEventData, isPending: eventPending, isError } = useSingleEvent(eventId)
     useEffect(() => {
-        const data = queryClient.getQueryData(['eventState'])
-        console.log(data)
-        // const event = events.find(e => e.id === eventId)
-        // if (eventId) {
-        //     reset({
-        //         name: event.name,
-        //         location: event.location,
-        //         description: event.description,
-        //         capacity: event.capacity,
-        //         duration: event.duration,
-        //         startTime: formatForDateTimeLocal(event.startTime)
-        //     })
-        // }
-    }, [eventId])
+        const event = singleEventData?.data?.event
+        if (event) {
+            reset({
+                name: event.name,
+                location: event.location,
+                description: event.description,
+                capacity: event.capacity,
+                duration: event.duration,
+                startTime: formatForDateTimeLocal(event.startTime)
+            })
+        }
+    }, [singleEventData])
+
+    if (eventPending && eventId) return <PageLoader label="Loading event details..." />
+    if (isError && eventId) {
+        return (
+            <div className="mx-auto w-full max-w-3xl pb-8">
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-black/15 bg-surface/70 px-6 py-16 text-center dark:border-white/15">
+                    <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-primary shadow-sm">
+                        <CalendarX2 className="h-7 w-7" aria-hidden="true" />
+                    </span>
+
+                    <h3 className="mt-5 text-lg font-semibold tracking-tight text-foreground">
+                        Event not found
+                    </h3>
+                    <p className="mt-2 max-w-md text-sm leading-relaxed text-text-secondary">
+                        The event you&apos;re trying to edit doesn&apos;t exist or may have been removed.
+                    </p>
+
+                    <NavLink
+                        to="/dashboard/all-events"
+                        className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover"
+                    >
+                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                        Back to all events
+                    </NavLink>
+                </div>
+            </div>
+        )
+    }
 
     return (
         <div className="mx-auto w-full max-w-3xl pb-8">
@@ -213,7 +243,7 @@ export default function AddEvent() {
                     <div className="flex flex-col-reverse gap-3 border-t border-black/5 pt-5 sm:flex-row sm:items-center sm:justify-end dark:border-white/10">
                         <button
                             type="reset"
-                            disabled={isPending}
+                            disabled={eventId ? updatePending : isPending}
                             className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-black/10 bg-transparent px-4 py-2.5 text-sm font-medium text-foreground transition hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60 dark:border-white/10"
                         >
                             Clear form
@@ -221,7 +251,7 @@ export default function AddEvent() {
 
                         <button
                             type="submit"
-                            disabled={isPending}
+                            disabled={eventId ? updatePending : isPending}
                             className="inline-flex min-w-40 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary/30 focus:ring-offset-2 focus:ring-offset-surface active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:bg-primary disabled:active:scale-100"
                         >
                             {isPending && (

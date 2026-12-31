@@ -49,6 +49,11 @@ export class eventServices {
         const events = await query
         return { events, totalEvents: value, page, limit }
     }
+    static async singleEvent(eventId) {
+        const [event] = await db.select().from(eventTable).where(eq(eventTable.id, eventId)).limit(1)
+        if (!event) throw new NotFound("Event not found")
+        return event
+    }
     static async deleteEvent(uid, eventId, role) {
         const [event] = await db.select().from(eventTable).where(eq(eventTable.id, eventId)).limit(1)
         if (!event) throw new NotFound("Event not found")

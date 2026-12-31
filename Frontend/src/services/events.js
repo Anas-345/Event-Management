@@ -20,4 +20,8 @@ function updateEvent({ eventId, ...data }) {
     return api.patch(`/event/update/${eventId}`, data)
 }
 
-export { addEvent, allEvents, deleteEvent, updateEvent }
+function singleEvent(eventId) {
+    return api.get(`/event/singleEvent/${eventId}`)
+}
+
+export { addEvent, allEvents, deleteEvent, updateEvent, singleEvent }

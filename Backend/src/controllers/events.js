@@ -26,6 +26,17 @@ export class eventController {
             next(error)
         }
     }
+    static async singleEvent(req, res, next) {
+        try {
+            const errors = validationResult(req)
+            const { eventId } = req.params
+            if (!errors.isEmpty()) throw new BadRequest(errors.array()[0].msg)
+            const event = await eventServices.singleEvent(eventId)
+            res.status(200).json({ message: "Event found", event })
+        } catch (error) {
+            next(error)
+        }
+    }
     static async deleteEvent(req, res, next) {
         try {
             const errors = validationResult(req)
