@@ -33,7 +33,7 @@ export class authController {
         }
     }
 
-    static async getUser(req, res) {
+    static async getUser(req, res, next) {
         try {
             const { uid } = req
             const resData = await authServices.getUser(uid)
@@ -52,7 +52,7 @@ export class authController {
         }
     }
 
-    static logout(req, res) {
+    static logout(req, res, next) {
         try {
             res.clearCookie('refreshToken', {
                 httpOnly: true,

@@ -35,6 +35,8 @@ export default function AddEvent() {
 
     const { mutate: updateEvent, isPending: updatePending } = useEventUpdate()
 
+    const { data: singleEventData, isPending: eventPending, isError } = useSingleEvent(eventId)
+
     const { mutate, isPending } = useMutation({
         mutationFn: addEvent,
         onSuccess: () => {
@@ -45,6 +47,13 @@ export default function AddEvent() {
             })
             queryClient.invalidateQueries({
                 queryKey: ['eventState']
+            })
+            navigate("/dashboard/all-events")
+        },
+        onError: () => {
+            toast({
+                type: "error",
+                message: "Server error.Please try again later",
             })
         }
     })
@@ -58,7 +67,6 @@ export default function AddEvent() {
         } else {
             mutate({ ...data, eventStatus: 'pending' })
         }
-        navigate("/dashboard/all-events")
     }
 
     function handleErrors() {
@@ -68,7 +76,6 @@ export default function AddEvent() {
             message: firstError || "Please review the highlighted fields and try again.",
         })
     }
-    const { data: singleEventData, isPending: eventPending, isError } = useSingleEvent(eventId)
     useEffect(() => {
         const event = singleEventData?.data?.event
         if (event) {

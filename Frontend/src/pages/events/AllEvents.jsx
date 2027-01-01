@@ -6,13 +6,15 @@ import EventCard from "@/components/events/all/EventCard"
 import EventPagination from "@/components/events/all/EventPagination"
 import useEvents from "@/hooks/useEvents"
 import EventLoader from "@/components/events/all/EventLoader"
+import ServerError from "@/components/events/all/ServerError"
 
 export default function AllEvents() {
-    const { data, isPending } = useEvents()
+    const { data, isPending, isError, refetch } = useEvents()
     const eventsData = data?.data
     const events = eventsData?.events
 
     if (isPending) return <EventLoader />
+    if (isError && !eventsData) return <ServerError onRetry={refetch} />
     return (
         <div className="mx-auto w-full max-w-6xl space-y-6 pb-8">
             <EventHeader />

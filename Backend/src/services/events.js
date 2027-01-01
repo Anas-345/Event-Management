@@ -1,14 +1,16 @@
-import { and, count, eq, ilike, or } from "drizzle-orm"
+import { and, count, eq, getTableColumns, ilike, or, sql } from "drizzle-orm"
 import { db } from "../db/index.js"
-import { eventTable } from "../db/schema.js"
+import { eventTable, userTable } from "../db/schema.js"
 import { NotFound, UnAuthorize } from "../middlewares/errorHandler.js"
 
 export class eventServices {
     static async addEvent(body, uid) {
         const { name, description, location, capacity, eventStatus, startTime, duration } = body
-        await db.insert(eventTable).values({
-            name, description, duration, startTime, location, capacity, eventStatus, organizerId: uid
-        })
+        await db
+            .insert(eventTable)
+            .values({
+                name, description, duration, startTime, location, capacity, eventStatus, organizerId: uid
+            })
     }
     static async allEvents(eventStatus, name, page, limit) {
         eventStatus = eventStatus ?? undefined
@@ -28,8 +30,12 @@ export class eventServices {
                 )
             )
         let query = db
-            .select()
+            .select({
+                ...getTableColumns(eventTable),
+                organizerName: sql`CONCAT(${userTable.firstName}, ' ' , ${userTable.lastName})`
+            })
             .from(eventTable)
+            .leftJoin(userTable, eq(eventTable.organizerId, userTable.id))
             .where(
                 and(
                     eventStatus !== undefined ?
@@ -50,7 +56,15 @@ export class eventServices {
         return { events, totalEvents: value, page, limit }
     }
     static async singleEvent(eventId) {
-        const [event] = await db.select().from(eventTable).where(eq(eventTable.id, eventId)).limit(1)
+        const [event] = await db
+            .select({
+                ...getTableColumns(eventTable),
+                organizerName: sql`CONCAT(${userTable.firstName}, ' ', ${userTable.lastName})`
+            })
+            .from(eventTable)
+            .leftJoin(userTable, eq(eventTable.organizerId, userTable.id))
+            .where(eq(eventTable.id, eventId))
+            .limit(1)
         if (!event) throw new NotFound("Event not found")
         return event
     }
@@ -60,7 +74,10 @@ export class eventServices {
         if (role.toLowerCase() === 'organizer' && uid !== event.organizerId) {
             throw new UnAuthorize("You can't delete that event")
         }
-        await db.update(eventTable).set({ eventStatus: "cancelled" }).where(eq(eventTable.id, eventId))
+        await db
+            .update(eventTable)
+            .set({ eventStatus: "cancelled" })
+            .where(eq(eventTable.id, eventId))
     }
     static async updateEvent(uid, eventId, role, updatedData) {
         const [event] = await db.select().from(eventTable).where(eq(eventTable.id, eventId)).limit(1)
@@ -68,6 +85,9 @@ export class eventServices {
         if (role.toLowerCase() === 'organizer' && uid !== event.organizerId) {
             throw new UnAuthorize("You can't update that event")
         }
-        await db.update(eventTable).set(updatedData).where(eq(eventTable.id, eventId))
+        await db
+            .update(eventTable)
+            .set(updatedData)
+            .where(eq(eventTable.id, eventId))
     }
 }
